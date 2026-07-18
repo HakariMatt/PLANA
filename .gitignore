@@ -2,8 +2,4 @@
 .vscode/
 c/
 __pycache__/
-example.ssbl
-test.ssbl
-bytecode_plan.md
-disasm.py
-interpreter.py
+untrack/
