@@ -22,7 +22,7 @@ $ ./plana examples/FizzBuzz.plana
 
 # Changelog
 
-Format: [SemVer](https://semver.org/lang/en/) – `MAJOR.MINOR.PATCH`<br>
+Format: [SemVer](https://semver.org/) – `MAJOR.MINOR.PATCH`<br>
 Date: ISO 8601 – YYYY-MM-DD
 
 ---
