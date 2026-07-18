@@ -12,6 +12,7 @@ program {
 			dup print
 		}
 
+		"\n" print
 		1 +
 	}
 }
