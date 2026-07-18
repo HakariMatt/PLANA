@@ -7,6 +7,7 @@ class OP(Enum):
 	DIV = "/"
 	MUL = "*"
 	MOD = "%"
+	FLOORDIV = "//"
 
 	EQ = "=="
 	NEQ = "!="

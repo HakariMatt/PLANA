@@ -21,6 +21,7 @@ class T(Enum):
 	MINUS   = "-"
 	STAR    = "*"
 	SLASH   = "/"
+	SLASHSLASH = "//"
 	PERCENT = "%"
 
 	LT		= "<"
@@ -84,6 +85,7 @@ class Lexer:
 			"-": T.MINUS,
 			"*": T.STAR,
 			"/": T.SLASH,
+			"//": T.SLASHSLASH,
 			"%": T.PERCENT,
 			"==": T.EQEQ,
 			"!=": T.NOTEQ,
@@ -208,14 +210,26 @@ class Lexer:
 		# TODO: add comments
 		
 	def scan_string(self):
-		buf = ""
-		self.advance()
-		while self.curr_char != '"':
-			buf += self.curr_char
-			self.advance()
-		
-		self.advance()
-		return Token(T.LITERAL, buf)
+		quote = self.curr_char
+		self.advance()  # consume opening quote
+		chars = []
+		while self.curr_char is not None and self.curr_char != quote:
+			if self.curr_char == '\\':
+				self.advance()
+				esc = self.curr_char
+				mapping = {'n': '\n', 't': '\t', 'r': '\r', '\\': '\\', '"': '"', "'": "'", '0': '\0'}
+				chars.append(mapping.get(esc, esc))
+				self.advance()
+			else:
+				chars.append(self.curr_char)
+				self.advance()
+
+		if self.curr_char == quote:
+			self.advance()  # consume closing quote
+		else:
+			print("unterminated string literal")
+
+		return Token(T.LITERAL, ''.join(chars))
 	
 	def is_string_start(self):
 		return self.curr_char == '"'

@@ -1,5 +1,5 @@
 from lexer import Lexer, T
-from ssbl_ast import OP, ast_unit, ast_block, ast_program, ast_stmt, ast_if, ast_while, ast_binop, ast_unop, ast_stack_op
+from plana_ast import OP, ast_unit, ast_block, ast_program, ast_stmt, ast_if, ast_while, ast_binop, ast_unop, ast_stack_op
 import sys
 
 class Parser:
@@ -22,6 +22,7 @@ class Parser:
 			T.PLUS: OP.ADD,
 			T.MINUS: OP.SUB,
 			T.SLASH: OP.DIV,
+			T.SLASHSLASH: OP.FLOORDIV,
 			T.STAR: OP.MUL,
 			T.EQEQ: OP.EQ,
 			T.NOTEQ: OP.NEQ,

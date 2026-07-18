@@ -1,0 +1,17 @@
+program {
+
+	0 while (dup 100 <) {
+	
+		if (dup 15 % 0 ==) {
+			"FizzBuzz" print
+		} else if (dup 5 % 0 ==) {
+			"Buzz" print
+		} else if (dup 3 % 0 ==) {
+			"Fizz" print
+		} else {
+			dup print
+		}
+
+		1 +
+	}
+}

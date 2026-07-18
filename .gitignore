@@ -1,7 +1,9 @@
-.DS_Store/
+.DS_Store
 .vscode/
 c/
 __pycache__/
-main.ssbl
-main.ssblc
+example.ssbl
 test.ssbl
+bytecode_plan.md
+disasm.py
+interpreter.py
