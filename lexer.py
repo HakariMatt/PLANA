@@ -1,4 +1,7 @@
 from enum import Enum
+from dataclasses import dataclass
+from diag import Diag
+from helpers import Loc
 
 
 class T(Enum):
@@ -49,20 +52,26 @@ class T(Enum):
 		return f"{self.value}"
 
 
+@dataclass
 class Token:
-	def __init__(self, kind: T, value):
+	def __init__(self, kind: T, value, loc: Loc):
 		self.kind: T = kind
 		self.value = value
+		self.loc = loc
 	
 	def __repr__(self):
 		return f"{self.kind.name}({self.value})"
-		
+
 
 class Lexer:
-	def __init__(self, src: str):
+	def __init__(self, filename: str, src: str, diag: Diag):
+		self.filename = filename
+		self.diag = diag
 		self.src = src
 		self.curr_char = self.src[0]
 		self.pos = 0
+		self.line = 1
+		self.col = 1
 
 		self.keywords = {
 			"print": T.PRINT,
@@ -103,64 +112,75 @@ class Lexer:
 			")": T.R_PAREN,
 		}
 	
+	def loc(self):
+		return Loc(self.filename, self.line, self.col)
+	
 	def scan_operator(self):
+		loc = self.loc()
 		op = self.curr_char
 		
 		if op == '=':
 			if self.peek() == '=':
 				self.advance()
 				self.advance()
-				return Token(T.EQEQ, '==')
+				return Token(T.EQEQ, '==', loc)
 		
 		if op == '<':
 			if self.peek() == '=':
 				self.advance()
 				self.advance()
-				return Token(T.LTEQ, '<=')
+				return Token(T.LTEQ, '<=', loc)
 			else:
 				self.advance()
-				return Token(T.LT, '<')
+				return Token(T.LT, '<', loc)
 		
 		if op == '>':
 			if self.peek() == '=':
 				self.advance()
 				self.advance()
-				return Token(T.LTEQ, '>=')
+				return Token(T.LTEQ, '>=', loc)
 			else:
 				self.advance()
-				return Token(T.GT, '>')
+				return Token(T.GT, '>', loc)
 		
 		if op == '!':
 			if self.peek() == '=':
 				self.advance()
 				self.advance()
-				return Token(T.NOTEQ, '!=')
+				return Token(T.NOTEQ, '!=', loc)
 		
 		op = self.curr_char
 		self.advance()
 		if op in self.operators:
-			return Token(self.operators[op], op)
-		return Token(T.NONE, "")
+			return Token(self.operators[op], op, loc)
+		
+		self.diag.fatal(
+			loc,
+			f"unknown operator `{op}`"
+		)
+		# return Token(T.NONE, "", loc)
 	
 	def scan_id_or_kwd(self):
+		loc = self.loc()
 		buf = ""
 		while self.is_alpha() or self.is_digit():
 			buf += self.curr_char
 			self.advance()
 
 		if buf in self.keywords:
-			return Token(self.keywords[buf], buf)
+			return Token(self.keywords[buf], buf, loc)
 	
-		return Token(T.IDENT, buf)
+		return Token(T.IDENT, buf, loc)
 	
 	def scan_number(self):
+		loc = self.loc()
 		buf = ""
 
 		while self.is_digit():
 			buf += self.curr_char
 			self.advance()
 
-		return Token(T.LITERAL, int(buf))
+		return Token(T.LITERAL, int(buf), loc)
 
 	def is_operator(self):
 		if self.curr_char is None:
@@ -185,18 +205,19 @@ class Lexer:
 		return self.curr_char is None
 
 	def advance(self):
-		self.pos += 1
-		if self.pos < len(self.src):
-			self.curr_char = self.src[self.pos]
+		if self.curr_char == '\n':
+			self.line += 1
+			self.col = 1
 		else:
-			self.curr_char = None
+			self.col += 1
+		self.pos += 1
+		self.curr_char = self.src[self.pos] if self.pos < len(self.src) else None
 
 	def peek(self):
 		if self.pos >= len(self.src):
 			return None
 		return self.src[self.pos+1]
 
-	
 	def is_ws(self):
 		return self.curr_char in (" ", "\t", "\n")
 
@@ -210,6 +231,7 @@ class Lexer:
 		# TODO: add comments
 		
 	def scan_string(self):
+		loc = self.loc()
 		quote = self.curr_char
 		self.advance()  # consume opening quote
 		chars = []
@@ -227,18 +249,23 @@ class Lexer:
 		if self.curr_char == quote:
 			self.advance()  # consume closing quote
 		else:
-			print("unterminated string literal")
+			# print("unterminated string literal")
+			self.diag.fatal(
+				self.loc(),
+				"unmaintained string literal"
+			)
 
-		return Token(T.LITERAL, ''.join(chars))
+		return Token(T.LITERAL, ''.join(chars), loc)
 	
 	def is_string_start(self):
 		return self.curr_char == '"'
 	
 	def get_token(self) -> Token:
+		loc = self.loc()
 		self.skip_ws_and_comments()
 
 		if self.at_end():
-			return Token(T.EOF, "")
+			return Token(T.EOF, "", self.loc())
 			
 		if self.is_string_start():
 			return self.scan_string()
@@ -252,9 +279,9 @@ class Lexer:
 		if self.is_operator():
 			return self.scan_operator()
 
-		self.advance()
+		# self.advance()
 
-		return Token(T.NONE, f"{self.curr_char}")
+		self.diag.fatal(self.loc(), f"unrecognized token `{self.curr_char}`")
 
 	def lex_all(self):
 		tokens = []

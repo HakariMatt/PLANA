@@ -1,5 +1,7 @@
-from lexer import Lexer, T
+from __future__ import annotations
+
 from enum import Enum
+from dataclasses import dataclass
 
 class OP(Enum):
 	ADD = "+"
@@ -24,33 +26,26 @@ class OP(Enum):
 	PRINT = "print"
 		
 
+@dataclass
 class ast_unit:
-	def __init__(self, prgm):
-		self.prgm = prgm
-		
+	prgm: ast_program
+
 	def __repr__(self):
 		return f"unit( {self.prgm} )"
 
+@dataclass
 class ast_block:
-	def __init__(self, prgm):
-		self.prgm = prgm
+	prgm: ast_program
 		
 	def __repr__(self):
 		return f"block( {self.prgm} )"
 
+@dataclass
 class ast_program:
-	def __init__(self, stmts):
-		self.stmts = stmts
+	stmts: list[ast_stmt]
 		
 	def __repr__(self):
 		return f"program( {self.stmts} )"
-
-class ast_stmt:
-	def __init__(self, stmt):
-		self.stmt = stmt
-		
-	def __repr__(self):
-		return f"stmt( {self.stmt} )"
 
 class ast_if:
 	def __init__(self, condition, then_block, else_block = None):
@@ -91,16 +86,7 @@ class ast_stack_op:
 	def __repr__(self):
 		return f"stack_op( {self.op.value}{f', {self.val}' if self.val is not None else ''} )"
 
-
-# unit = "program" program
-# block = "{" program "}"
-# program = [stmts]
-# stmt = if | while | program | op
-# if = "if" "(" program ")" block [ "else" block | if ]
-# while = "while" condition program
-# op = binop | unop | stack_op
-# push = literal
-# binop = + | - | * | / | == | < | > | <= | >= | !=
-# unop = print
-# stack_op = dup | swap | drop | over | push
-
+ast_stmt = (
+	ast_if | ast_while | ast_stack_op |
+	ast_unop | ast_binop
+)

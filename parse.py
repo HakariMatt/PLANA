@@ -1,10 +1,12 @@
 from lexer import Lexer, T
 from plana_ast import OP, ast_unit, ast_block, ast_program, ast_stmt, ast_if, ast_while, ast_binop, ast_unop, ast_stack_op
 import sys
+from diag import Diag
 
 class Parser:
-	def __init__(self, lx: Lexer):
+	def __init__(self, lx: Lexer, diag: Diag):
 		self.lx = lx
+		self.diag = diag
 		self.curr_token = self.lx.get_token()
 		self.binop_tokens = [
 			T.PLUS, T.MINUS, T.STAR, T.SLASH,
@@ -41,9 +43,8 @@ class Parser:
 		self.program_stop = [T.R_BRACE, T.R_PAREN]
 	
 	def fatal(self, msg):
-		print(f"error: {msg}")
-		sys.exit(1)
-	
+		self.diag.fatal(self.curr_token.loc, msg, length=len(self.curr_token.value))
+
 	def at(self, kind):
 		return self.curr_token.kind == kind
 

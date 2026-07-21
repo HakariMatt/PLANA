@@ -5,6 +5,7 @@ from lexer import Lexer
 from parse import Parser
 from bytecode import Compiler
 from vm import VirtualMachine
+from diag import Diag
 
 if __name__ == "__main__":
 	version = [0, 1, 0]
@@ -16,9 +17,10 @@ if __name__ == "__main__":
 	f = open(sys.argv[1], "r")
 	text = f.read()
 	
-	lx = Lexer(text)
+	diag = Diag(sys.argv[1], text)
+	lx = Lexer(sys.argv[1], text, diag)
 	
-	ps = Parser(lx)
+	ps = Parser(lx, diag)
 	program = ps.parse_file()
 
 	compiler = Compiler(program, version)
