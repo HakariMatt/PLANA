@@ -1,7 +1,7 @@
 #include <ctype.h>
 
-#include "../include/string_t.h"
-#include "../include/lexer.h"
+#include "../include/String.h"
+#include "../include/Lexer.h"
 #include "../include/Common.h"
 
 typedef struct {
@@ -12,28 +12,36 @@ typedef struct {
 
 static Keyword kwds[] = {
 	{"program", 7, PROGRAM},
+	{"print", 5, PRINT},
 };
 
 #define KEYWORDS_COUNT (sizeof(kwds) / sizeof(kwds[0]))
 
 static char* TokenNames[] = {
 	[PROGRAM] = "program",
-	[PLUS] = "+",
+	[PRINT] = "print",
 	[INTLIT] = "integer lit",
+	[STRING_LIT] = "string",
+	[PLUS] = "+",
+	[IDENT] = "IDENT",
+	[SQB_L] = "{",
+	[SQB_R] = "}",
+	[NONE] = "NONE",
 	[TEOF] = "EOF",
 };
 
-void InitLexer(Lexer* lx, String* src, char* f) {
+void InitLexer(Arona* arona, Lexer* lx, String* src, char* f) {
+	lx->arona = arona;
 	lx->src = src;
 	lx->filename = f;
-	lx->curr_char = 0;
+	lx->curr_char = lx->src->items[0];
 	lx->pos = 0;
 	lx->line = 1;
 	lx->column = 1;
 }
 
 void PrintToken(Token* tok) {
-	printf("(%s| %s:%d:%d)\n", TokenNames[tok->kind], tok->loc.file, tok->loc.line, tok->loc.column);
+	printf("( `%s` | %s:%d:%d)\n", TokenNames[tok->kind], tok->loc.file, tok->loc.line, tok->loc.column);
 }
 
 Loc LexerGetLoc(Lexer* lx) {
@@ -42,13 +50,13 @@ Loc LexerGetLoc(Lexer* lx) {
 
 void LexerAdvance(Lexer* lx) {
 	if (lx->curr_char == '\n') {
-		lx->line++;
+		lx->line += 1;
 		lx->column = 1;
 	} else {
-		lx->column++;
+		lx->column += 1;
 	}
 
-	lx->pos++;
+	lx->pos += 1;
 	lx->curr_char = (lx->pos < lx->src->count)
 					? lx->src->items[lx->pos]
 					: EOF;
@@ -82,7 +90,8 @@ Token LexerScanIdOrKeyword(Lexer* lx) {
 	if (kind == IDENT) {
 		return (Token) {
 			.kind = IDENT,
-			.name = StringToCstr(&buf)
+			.name = StringToCstr(&buf, lx->arona),
+			.loc = loc
 		};
 	}
 
@@ -92,15 +101,30 @@ Token LexerScanIdOrKeyword(Lexer* lx) {
 	};
 }
 
+Token LexerScanString(Lexer* lx) {
+	LexerAdvance(lx); // skip fist "
+	Loc loc = LexerGetLoc(lx);
+	String buf = {0};
+
+	while (lx->curr_char != '"') {
+		StringAppend(&buf, lx->curr_char);
+		LexerAdvance(lx);
+	}
+
+	LexerAdvance(lx); // skip last "
+
+	return (Token) {
+		.kind = STRING_LIT,
+		.value = StringToCstr(&buf, lx->arona),
+		.loc = loc
+	};
+}
+
 Token LexerGetToken(Lexer* lx) {
 	Loc loc = LexerGetLoc(lx);
 	if (lx->curr_char == EOF) return (Token){.kind = TEOF, .loc = loc};
 	LexerSkipWhiteSpace(lx);
 	// LexerSkipComments(lx);
-	
-	// if (IsString(lx)) {
-	// 	// string scan
-	// }
 
 	// if (IsDigit(lx)) {
 	// 	// do the number scan
@@ -110,12 +134,34 @@ Token LexerGetToken(Lexer* lx) {
 		return LexerScanIdOrKeyword(lx);
 	}
 
+	switch (lx->curr_char) {
+		case '"':
+			return LexerScanString(lx);
+
+		case '{':
+			LexerAdvance(lx);
+			return (Token) {
+				.kind = SQB_L,
+				.loc = loc
+			};
+		
+		case '}':
+			LexerAdvance(lx);
+			return (Token) {
+				.kind = SQB_R,
+				.loc = loc
+			};
+		
+		default:
+			break;
+	}
+
 	// if (IsOperator(lx)) {
 	// 	// scan operator
 	// }
 
-	printf("%c", lx->curr_char);
+	// printf("%c", lx->curr_char);
 	LexerAdvance(lx);
-	return (Token){.kind = PLUS, .loc = loc};
+	return (Token){.kind = NONE, .loc = loc};
 	// fatal error, unrecognized token
 }

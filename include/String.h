@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#include "Arona.h"
+
 #define StrFmt "%.*s"
 #define StrArg(s) (s).count, (s).items
 
@@ -18,6 +20,6 @@ bool StringAppend(String*, char);
 bool CstrToString(String*, const char*);
 bool ReadFileToString(String*, FILE*);
 bool StringIsEqualToCstr(String*, const char*);
-char* StringToCstr(String* buf);
+char* StringToCstr(String* buf, Arona* arona);
 
 #endif

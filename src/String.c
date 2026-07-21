@@ -1,5 +1,6 @@
-#include "../include/string_t.h"
+#include "../include/String.h"
 #include "../include/Common.h"
+#include "../include/Arona.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -44,8 +45,10 @@ bool StringIsEqualToCstr(String* s, const char* cstr) {
 	return true;
 }
 
-char* StringToCstr(String* buf) {
-    char* out = malloc(buf->count + 1);
+char* StringToCstr(String* buf, Arona* arona) {
+	// char* out = AronaPushArray(arona, char*, buf->count+1)
+	char* out = AronaPush(arona, buf->count+1, false);
+    // char* out = malloc(buf->count + 1);
     memcpy(out, buf->items, buf->count);
     out[buf->count] = '\0';
     return out;

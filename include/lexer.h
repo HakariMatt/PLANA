@@ -1,14 +1,20 @@
 #ifndef _LEXER_H
 #define _LEXER_H
 
-#include "../include/string_t.h"
+#include "../include/String.h"
+#include "../include/Arona.h"
 
 typedef enum {
 	PROGRAM,
+	PRINT,
 	INTLIT,
+	STRING_LIT,
 	PLUS,
 	IDENT,
+	SQB_L,
+	SQB_R,
 
+	NONE,
 	TEOF
 } TokenKind;
 
@@ -23,11 +29,13 @@ typedef struct {
 	union {
 		int integer;
 		char* name;
+		char* value;
 	};
 	Loc loc;
 } Token;
 
 typedef struct {
+	Arona* arona;
 	String* src;
 	char* filename;
 	int curr_char;
@@ -36,7 +44,7 @@ typedef struct {
 	int column;
 } Lexer;
 
-void InitLexer(Lexer* lx, String* src, char* f);
+void InitLexer(Arona* arona, Lexer* lx, String* src, char* f);
 Token LexerGetToken(Lexer* lx);
 
 void PrintToken(Token* tok);

@@ -1,8 +1,9 @@
 CC = gcc
 CFLAGS =
 TARGET = plana
-SOURCES = 	src/lexer.c \
-			src/string_t.c \
+SOURCES = 	src/Lexer.c \
+			src/Arona.c \
+			src/String.c \
 			src/main.c 
 
 all:
